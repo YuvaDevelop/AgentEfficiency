@@ -1,0 +1,86 @@
+[
+ {
+  "task": "debug",
+  "cond": "base",
+  "rep": 1,
+  "run": "base-debug-r1",
+  "agents": [
+   "a1412f17a72f33bff"
+  ],
+  "success": true
+ },
+ {
+  "task": "debug",
+  "cond": "opt",
+  "rep": 1,
+  "run": "opt-debug-r1",
+  "agents": [
+   "a21c49ec619d9f3f5"
+  ],
+  "success": true
+ },
+ {
+  "task": "feature",
+  "cond": "base",
+  "rep": 1,
+  "run": "base-feature-r1",
+  "agents": [
+   "a5e5b867569acca3f"
+  ],
+  "success": true
+ },
+ {
+  "task": "feature",
+  "cond": "opt",
+  "rep": 1,
+  "run": "opt-feature-r1",
+  "agents": [
+   "a45b0d849d06ab64a"
+  ],
+  "success": true
+ },
+ {
+  "task": "research",
+  "cond": "base",
+  "rep": 1,
+  "run": "",
+  "agents": [
+   "aba36f95bc90050e2"
+  ],
+  "success": true
+ },
+ {
+  "task": "research",
+  "cond": "opt",
+  "rep": 1,
+  "run": "",
+  "agents": [
+   "a806b5df11ba5f9df"
+  ],
+  "success": true
+ },
+ {
+  "task": "multi",
+  "cond": "base",
+  "rep": 1,
+  "run": "base-multi-r1",
+  "agents": [
+   "abe83bfa6e8cc423c",
+   "a1d19c5757b9a9dff",
+   "a835000c51e0f426c"
+  ],
+  "success": true
+ },
+ {
+  "task": "multi",
+  "cond": "opt",
+  "rep": 1,
+  "run": "opt-multi-r1",
+  "agents": [
+   "a96cf4db0b79c5df1",
+   "a1f3f3b5f625d5c86",
+   "a6b0069ef00c271b8"
+  ],
+  "success": true
+ }
+]

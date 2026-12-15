@@ -1,0 +1,86 @@
+[
+ {
+  "task": "debug",
+  "cond": "opt",
+  "rep": 2,
+  "run": "opt-debug-r2",
+  "agents": [
+   "a721449252db9865e"
+  ],
+  "success": true
+ },
+ {
+  "task": "feature",
+  "cond": "opt",
+  "rep": 2,
+  "run": "opt-feature-r2",
+  "agents": [
+   "a1889432aceb65b63"
+  ],
+  "success": true
+ },
+ {
+  "task": "research",
+  "cond": "opt",
+  "rep": 2,
+  "run": "",
+  "agents": [
+   "a375d4c8dff82eb5d"
+  ],
+  "success": true
+ },
+ {
+  "task": "multi",
+  "cond": "opt",
+  "rep": 2,
+  "run": "opt-multi-r2",
+  "agents": [
+   "a6139fe9b04f222bd",
+   "aeaa5eecb5903ab08",
+   "aef75bf4af54a5981"
+  ],
+  "success": true
+ },
+ {
+  "task": "debug",
+  "cond": "base",
+  "rep": 2,
+  "run": "base-debug-r2",
+  "agents": [
+   "aeb8d82eac1431c6e"
+  ],
+  "success": true
+ },
+ {
+  "task": "feature",
+  "cond": "base",
+  "rep": 2,
+  "run": "base-feature-r2",
+  "agents": [
+   "a31dd94bac3160441"
+  ],
+  "success": true
+ },
+ {
+  "task": "research",
+  "cond": "base",
+  "rep": 2,
+  "run": "",
+  "agents": [
+   "a58189290fcb8e85a"
+  ],
+  "success": true
+ },
+ {
+  "task": "multi",
+  "cond": "base",
+  "rep": 2,
+  "run": "base-multi-r2",
+  "agents": [
+   "ad336d66ac5009b43",
+   "a2a5e381f52e2f5de",
+   "a4319f9be8ce90581"
+  ],
+  "success": true
+ }
+]

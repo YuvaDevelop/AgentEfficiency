@@ -1,0 +1,34 @@
+[
+ {
+  "task": "research",
+  "cond": "opt",
+  "rep": 3,
+  "success": true,
+  "quality": null,
+  "turns": 8,
+  "tool_calls": 9,
+  "input": 16,
+  "cache_write": 31911,
+  "cache_read": 227367,
+  "output": 2264,
+  "ite": 73961,
+  "usd": 0.2219,
+  "wall_s": 32.3
+ },
+ {
+  "task": "research",
+  "cond": "base",
+  "rep": 3,
+  "success": true,
+  "quality": null,
+  "turns": 6,
+  "tool_calls": 10,
+  "input": 12,
+  "cache_write": 37929,
+  "cache_read": 410251,
+  "output": 2446,
+  "ite": 100678,
+  "usd": 0.302,
+  "wall_s": 32.2
+ }
+]

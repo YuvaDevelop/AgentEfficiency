@@ -1,0 +1,6 @@
+whole file: 20/20 recall, 338868 tokens
+read_lookup  recall 16/20  tokens 106086 (31.3% of whole)  miss ['swe-1', 'cyber-1', 'uiux-1', 'uiux-4']
+ask_n4       recall 12/20  tokens   7884 (2.3% of whole)  miss ['swe-1', 'swe-4', 'cyber-1', 'cyber-4', 'uiux-1', 'uiux-4', 'ecc-4', 'road-1']
+ask_n6       recall 13/20  tokens  11430 (3.4% of whole)  miss ['swe-1', 'swe-4', 'cyber-1', 'cyber-4', 'uiux-1', 'uiux-4', 'ecc-4']
+ask_n8       recall 13/20  tokens  15182 (4.5% of whole)  miss ['swe-1', 'swe-4', 'cyber-1', 'cyber-4', 'uiux-1', 'uiux-4', 'ecc-4']
+ask_n6_w6    recall 13/20  tokens  15880 (4.7% of whole)  miss ['swe-1', 'swe-4', 'cyber-1', 'cyber-4', 'uiux-1', 'uiux-4', 'ecc-4']

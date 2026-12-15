@@ -1,0 +1,4 @@
+[
+ {"task":"research","cond":"opt","rep":3,"run":"","agents":["afd8819f845d70501"],"success":true},
+ {"task":"research","cond":"base","rep":3,"run":"","agents":["a592f38ba11b05061"],"success":true}
+]

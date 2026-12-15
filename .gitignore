@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.bak-ae
+.agent-efficiency-backups/
+bench/runs/
+bench/workspace/
+og-cache/
+.DS_Store

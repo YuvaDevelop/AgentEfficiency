@@ -1,0 +1,30 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Fetch the official .og conformance suite (OpenGigantic/hachi)
+        run: git clone --depth 1 https://github.com/OpenGigantic/hachi ../hachi
+      - name: og tests (format, conformance, resolver properties, budgets, store, CLI, MCP, hook)
+        env:
+          OG_CONFORMANCE: ${{ github.workspace }}/../hachi/spec/conformance
+          PYTHONIOENCODING: utf-8
+        run: python tools/og/test_og.py
+      - name: installer dry runs
+        run: |
+          python install.py --claude --dry-run
+          python install.py --project . --dry-run
+      - name: charts regenerate from evidence
+        run: python bench/make_charts.py
