@@ -11,7 +11,7 @@ measured on real coding, debugging, research and multi-agent tasks, graded by hi
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![Works with](https://img.shields.io/badge/works_with-Claude_Code_·_Cursor_·_Copilot_·_Codex_·_Windsurf_·_Cline_·_Gemini-8A2BE2)
+![Works with](https://img.shields.io/badge/works_with-Claude_Code_·_Cursor_·_Copilot_·_Windsurf_·_Cline_·_Gemini-8A2BE2)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/per-task-dark.svg">
@@ -52,7 +52,7 @@ cd AgentEfficiency
 | You use | Run |
 |---|---|
 | **Claude Code** (everything: skill, agent, og tool, hook, MCP) | `python install.py --claude` |
-| **Cursor · Copilot · Codex · Windsurf · Cline · Kiro · Gemini CLI** | `python install.py --og` then `python install.py --project /path/to/repo` |
+| **Cursor · Copilot · Windsurf · Cline · Kiro · Gemini CLI** | `python install.py --og` then `python install.py --project /path/to/repo` |
 | **Any MCP client** (og as tools) | `python install.py --mcp` prints ready-to-paste configs |
 | **ChatGPT · Gemini · Claude.ai Projects · local LLMs** | paste [`adapters/SYSTEM_PROMPT.md`](adapters/SYSTEM_PROMPT.md) into custom instructions |
 | **No installer, copy by hand** | copy the file you need from [`adapters/`](adapters) into your repo |
@@ -223,7 +223,7 @@ og kb find "date ranges"                  # facts other agents already confirmed
 |---|---|
 | [`skills/AgentEfficiency/SKILL.md`](skills/AgentEfficiency/SKILL.md) | The full rules: router, STE-LEAN brief template, voice levels, multi-agent protocol, og usage |
 | [`rules/CORE.md`](rules/CORE.md) | 20-line always-on version for any AI |
-| [`adapters/`](adapters) | CORE rules pre-wrapped for Cursor, Copilot, Codex/AGENTS.md, Windsurf, Cline, Kiro, Gemini, Claude + `SYSTEM_PROMPT.md` + MCP configs |
+| [`adapters/`](adapters) | CORE rules pre-wrapped for Cursor, Copilot, AGENTS.md, Windsurf, Cline, Kiro, Gemini, Claude + `SYSTEM_PROMPT.md` + MCP configs |
 | [`tools/og/`](tools/og) | ObjectGraph engine, CLI, MCP server, Claude hook, tests |
 | [`agents/ae-worker.md`](agents/ae-worker.md) | The lean worker agent |
 | [`bench/`](bench) | Benchmark fixture, grader, usage meter, chart generator, raw results |
