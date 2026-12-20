@@ -173,8 +173,16 @@ Our measured first-call split (from the transcripts, per agent):
 - **The cost sits in cache write, not uncached input.** Every agent launched in the same second showed 0 cache
   read: each wrote the whole prefix itself. **Stagger the first spawn of each agent type**; it is free.
 - **Each agent type caches separately.** A warm agent still writes the part of the prefix specific to its type.
-- **Restrict tools in the agent file** (`tools:` in the frontmatter, as `agents/ae-worker.md` does). Other ways of
-  restricting tools may load a different tool set, so measure the route you use.
+- **Independent confirmation (Milton, 16 headless runs on a different setup).** His trimmed general agent
+  (12 tools, deferred loading) started at only **23,720 tokens**, so the constants differ, but the batch effect
+  held exactly: on the per-directory part of the prefix, **4 agents launched together paid 46,684 tokens of
+  cache writes; staggered, they paid 11,673**. Same work, 35,011 tokens saved for free. He also found that
+  **loading 3 skills added 25,015 tokens**, more than his whole tool prefix, and that restricting tools with a
+  CLI flag pulled in his full MCP registry (102 tools). Shared with permission from the
+  Reddit launch thread; thank you, Milton.
+- **Restrict tools in the agent file** (`tools:` in the frontmatter, as `agents/ae-worker.md` does). Measured here:
+  `ae-worker` ran on a machine with many MCP servers connected and still started at ~19.8K, so this route did not
+  load the MCP registry. The CLI-flag route is **not yet compared side by side**; measure the route you use.
 - **Skills can outweigh tools.** Loading our own `SKILL.md` (11.2K characters) added **~4.5-5.2K tokens** in real
   sessions, not the ~2.8K that characters ÷ 4 predicts. Skill markdown runs about **2.2-2.5 characters per token**.
   Keep always-on text short ([`rules/CORE.md`](rules/CORE.md), 20 lines) and load full skills only when used.
