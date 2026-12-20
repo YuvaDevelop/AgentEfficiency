@@ -25,7 +25,7 @@ measured on real coding, debugging, research and multi-agent tasks, graded by hi
 ## 🔥 The hidden tax nobody measures
 
 Every time your coding agent spawns a sub-agent, that sub-agent loads **~60,000 tokens of tool definitions
-before it reads a single word of your task.** Fan out to 4 parallel workers and you just paid for 240K
+before it reads a single word of your task** (measured on our setup; yours depends on your tools, MCP servers and skills, so [measure it](#-your-numbers-will-differ-measure-your-own-first-call)). Fan out to 4 parallel workers and you just paid for 240K
 tokens of boilerplate.
 
 We measured it. Then we measured everything else: doc reading, shell output, agent briefs, reports.
@@ -153,10 +153,37 @@ routing hints, og/hook runtime) is **included** in these totals.
 | **C** | + `og ask` batch lookups (research task only) | **−26.5%** | Chaining 8 doc reads overflowed shell output (105 KB); batching fixed it (13 KB). |
 
 **Bottlenecks we found and fixed along the way:**
-1. **Sub-agent fixed prompt (60K → 19.5K).** Biggest single lever.
+1. **Sub-agent fixed prompt (60K → 19.5K on our setup).** Biggest single lever.
 2. **Cold-cache fan-out.** Parallel agents launched together each pay the full cache write; a staggered start re-reads 32K of 60K from cache.
 3. **rtk misreports pytest** ("No tests collected" when tests ran). Rule: `rtk proxy` for test counts, hashes and diffs.
 4. **Shell output truncation** when chaining doc reads. Fix: `og ask`, one call with a shared budget.
+
+### 📏 Your numbers will differ: measure your own first call
+
+The 60K and 19.5K figures come from **one machine with many MCP servers and no deferred tool loading**. A
+trimmed setup can start far smaller, a heavier one far bigger. The *mechanism* travels; the *constants* do not.
+Our measured first-call split (from the transcripts, per agent):
+
+| First call | Uncached input | Cache write | Cache read | Cost (ITE) |
+|---|---:|---:|---:|---:|
+| general-purpose, launched in one batch (cold) | 2 | ~60,000 | 0 | ~75K |
+| general-purpose, cache warm | 2 | ~27,700 | 32,366 | ~38K |
+| `ae-worker`, cache warm | 2 | ~13,250 | 6,613 | ~17K |
+
+- **The cost sits in cache write, not uncached input.** Every agent launched in the same second showed 0 cache
+  read: each wrote the whole prefix itself. **Stagger the first spawn of each agent type**; it is free.
+- **Each agent type caches separately.** A warm agent still writes the part of the prefix specific to its type.
+- **Restrict tools in the agent file** (`tools:` in the frontmatter, as `agents/ae-worker.md` does). Other ways of
+  restricting tools may load a different tool set, so measure the route you use.
+- **Skills can outweigh tools.** Loading our own `SKILL.md` (11.2K characters) added **~4.5-5.2K tokens** in real
+  sessions, not the ~2.8K that characters ÷ 4 predicts. Skill markdown runs about **2.2-2.5 characters per token**.
+  Keep always-on text short ([`rules/CORE.md`](rules/CORE.md), 20 lines) and load full skills only when used.
+
+Measure yours in one command (reads `~/.claude/projects`, standard library only):
+
+```bash
+python bench/first_call.py            # or pass specific subagents/agent-*.jsonl files
+```
 
 ### Doc lookup accuracy vs cost
 
@@ -174,10 +201,12 @@ file) and stop only when the answer is *stated* in what they read. Every agent r
 - **n = 1 run per cell per round.** Run-to-run spread is about ±20% (the same research task cost 60.8K in round B and 74.0K in round C). Treat the percentages as estimates, not laws.
 - Research-only tasks save less (−10% to −27%): there the fixed prompt is most of the cost and baselines already grep well.
 - The baseline still loaded the author's global rules file, so it is slightly better than a truly vanilla setup. Real-world savings are likely **higher**, not lower.
+- **Fixed costs depend on the setup.** The 60K / 19.5K constants are from one machine; see [measure your own first call](#-your-numbers-will-differ-measure-your-own-first-call).
+- `og` budgets use a characters ÷ 4 token estimate. Real markdown runs closer to 2.2-2.5 characters per token, so real reads are about a third larger than the budget says.
 - Overhead: each `og` call takes 0.26-0.34 s; the Claude Read hook adds ~0.1 s per file read.
 
 Everything is reproducible: [`bench/`](bench) has the fixture builder, hidden-test grader, transcript usage
-meter, chart generator and raw JSON. See [`bench/REPORT.md`](bench/REPORT.md).
+meter, first-call meter (`first_call.py`), chart generator and raw JSON. See [`bench/REPORT.md`](bench/REPORT.md).
 
 ---
 
@@ -226,7 +255,7 @@ og kb find "date ranges"                  # facts other agents already confirmed
 | [`adapters/`](adapters) | CORE rules pre-wrapped for Cursor, Copilot, AGENTS.md, Windsurf, Cline, Kiro, Gemini, Claude + `SYSTEM_PROMPT.md` + MCP configs |
 | [`tools/og/`](tools/og) | ObjectGraph engine, CLI, MCP server, Claude hook, tests |
 | [`agents/ae-worker.md`](agents/ae-worker.md) | The lean worker agent |
-| [`bench/`](bench) | Benchmark fixture, grader, usage meter, chart generator, raw results |
+| [`bench/`](bench) | Benchmark fixture, grader, usage meter, first-call meter, chart generator, raw results |
 | [`install.py`](install.py) | One cross-platform installer |
 
 ### Recommended companions (optional, not bundled)
