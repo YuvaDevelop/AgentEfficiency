@@ -36,7 +36,7 @@ def usage(path: Path, usd_per_mtok: float = 3.0) -> dict:
         except json.JSONDecodeError:
             continue
         ts = o.get("timestamp")
-        if ts:
+        if ts and (t0 or o.get("type") == "user"):      # earlier attachments can predate the launch
             t = datetime.fromisoformat(ts.replace("Z", "+00:00"))
             t0, t1 = (t if t0 is None or t < t0 else t0), (t if t1 is None or t > t1 else t1)
         if o.get("type") != "assistant":

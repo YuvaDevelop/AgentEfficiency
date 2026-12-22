@@ -1,0 +1,548 @@
+[
+ {
+  "task": "debug",
+  "cond": "base",
+  "rep": 1,
+  "agents": [
+   "a5a4e4b9a73cb644d"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ]
+  },
+  "success": true,
+  "input": 10,
+  "cache_write": 41636,
+  "cache_read": 307526,
+  "output": 1967,
+  "ite": 92643,
+  "tool_calls": 5,
+  "wall_s": 45.5
+ },
+ {
+  "task": "debug",
+  "cond": "opt",
+  "rep": 1,
+  "agents": [
+   "a432249c50d232114"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ]
+  },
+  "success": true,
+  "input": 8,
+  "cache_write": 25197,
+  "cache_read": 87805,
+  "output": 986,
+  "ite": 45215,
+  "tool_calls": 4,
+  "wall_s": 51.2
+ },
+ {
+  "task": "feature",
+  "cond": "base",
+  "rep": 1,
+  "agents": [
+   "a777d37a324b57e7e"
+  ],
+  "hidden": {
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 10,
+  "cache_write": 62807,
+  "cache_read": 345532,
+  "output": 5127,
+  "ite": 138707,
+  "tool_calls": 6,
+  "wall_s": 73.4
+ },
+ {
+  "task": "feature",
+  "cond": "opt",
+  "rep": 1,
+  "agents": [
+   "a6ad481bb5213474e"
+  ],
+  "hidden": {
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 8,
+  "cache_write": 30673,
+  "cache_read": 96436,
+  "output": 3120,
+  "ite": 63593,
+  "tool_calls": 4,
+  "wall_s": 36.0
+ },
+ {
+  "task": "research",
+  "cond": "base",
+  "rep": 1,
+  "agents": [
+   "a17577031a26b60a1"
+  ],
+  "hidden": {},
+  "success": true,
+  "input": 12,
+  "cache_write": 50514,
+  "cache_read": 384580,
+  "output": 2173,
+  "ite": 112478,
+  "tool_calls": 8,
+  "wall_s": 34.8,
+  "answers_correct": "8/8"
+ },
+ {
+  "task": "research",
+  "cond": "opt",
+  "rep": 1,
+  "agents": [
+   "ae45d7f99724458a6"
+  ],
+  "hidden": {},
+  "success": true,
+  "input": 10,
+  "cache_write": 36464,
+  "cache_read": 135190,
+  "output": 1121,
+  "ite": 64714,
+  "tool_calls": 6,
+  "wall_s": 71.3,
+  "answers_correct": "8/8"
+ },
+ {
+  "task": "multi",
+  "cond": "base",
+  "rep": 1,
+  "agents": [
+   "a834b0210ecf8f54a",
+   "af56570a8d4e8e16c",
+   "ae4b56c1e04d8a70f"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ],
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 28,
+  "cache_write": 152696,
+  "cache_read": 882371,
+  "output": 5776,
+  "ite": 308015,
+  "tool_calls": 15,
+  "wall_s": 89.5,
+  "answers_correct": "4/4"
+ },
+ {
+  "task": "multi",
+  "cond": "opt",
+  "rep": 1,
+  "agents": [
+   "acbebd8f37e2f23da",
+   "a74dedb2641d55d76",
+   "a886a45fc5d6f19c3"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ],
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 22,
+  "cache_write": 79949,
+  "cache_read": 243923,
+  "output": 4242,
+  "ite": 145560,
+  "tool_calls": 11,
+  "wall_s": 35.3,
+  "answers_correct": "4/4"
+ },
+ {
+  "task": "debug",
+  "cond": "base",
+  "rep": 2,
+  "agents": [
+   "aa7a45c2b26dce5cd"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ]
+  },
+  "success": true,
+  "input": 10,
+  "cache_write": 46312,
+  "cache_read": 317455,
+  "output": 2686,
+  "ite": 103076,
+  "tool_calls": 6,
+  "wall_s": 38.3
+ },
+ {
+  "task": "debug",
+  "cond": "opt",
+  "rep": 2,
+  "agents": [
+   "a5a84fe27b98b109f"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ]
+  },
+  "success": true,
+  "input": 8,
+  "cache_write": 24515,
+  "cache_read": 86835,
+  "output": 1111,
+  "ite": 44890,
+  "tool_calls": 4,
+  "wall_s": 170.4
+ },
+ {
+  "task": "feature",
+  "cond": "base",
+  "rep": 2,
+  "agents": [
+   "acb1855b039f8bf55"
+  ],
+  "hidden": {
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 12,
+  "cache_write": 48666,
+  "cache_read": 384868,
+  "output": 4695,
+  "ite": 122806,
+  "tool_calls": 8,
+  "wall_s": 85.9
+ },
+ {
+  "task": "feature",
+  "cond": "opt",
+  "rep": 2,
+  "agents": [
+   "a7f70149c266e972c"
+  ],
+  "hidden": {
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 14,
+  "cache_write": 31002,
+  "cache_read": 170833,
+  "output": 3061,
+  "ite": 71155,
+  "tool_calls": 6,
+  "wall_s": 159.9
+ },
+ {
+  "task": "research",
+  "cond": "base",
+  "rep": 2,
+  "agents": [
+   "a7d085f4446a4bd33"
+  ],
+  "hidden": {},
+  "success": true,
+  "input": 10,
+  "cache_write": 48659,
+  "cache_read": 315250,
+  "output": 2021,
+  "ite": 102464,
+  "tool_calls": 11,
+  "wall_s": 46.9,
+  "answers_correct": "8/8"
+ },
+ {
+  "task": "research",
+  "cond": "opt",
+  "rep": 2,
+  "agents": [
+   "a97e16c878cc7dd83"
+  ],
+  "hidden": {},
+  "success": true,
+  "input": 8,
+  "cache_write": 32345,
+  "cache_read": 95954,
+  "output": 1063,
+  "ite": 55350,
+  "tool_calls": 5,
+  "wall_s": 16.7,
+  "answers_correct": "8/8"
+ },
+ {
+  "task": "multi",
+  "cond": "base",
+  "rep": 2,
+  "agents": [
+   "a6555d69be69969f3",
+   "afffba1618d34d502",
+   "aeb45a4b9f7e4f2df"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ],
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 30,
+  "cache_write": 125939,
+  "cache_read": 923450,
+  "output": 5903,
+  "ite": 279314,
+  "tool_calls": 21,
+  "wall_s": 34.7,
+  "answers_correct": "4/4"
+ },
+ {
+  "task": "multi",
+  "cond": "opt",
+  "rep": 2,
+  "agents": [
+   "a13bc13ec240b85af",
+   "a40944bc44a08c80d",
+   "a0bd9a4651aa31958"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ],
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 22,
+  "cache_write": 78845,
+  "cache_read": 235718,
+  "output": 4435,
+  "ite": 144325,
+  "tool_calls": 11,
+  "wall_s": 43.8,
+  "answers_correct": "4/4"
+ },
+ {
+  "task": "debug",
+  "cond": "base",
+  "rep": 3,
+  "agents": [
+   "a59c7b61614e7346a"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ]
+  },
+  "success": true,
+  "input": 10,
+  "cache_write": 42508,
+  "cache_read": 309061,
+  "output": 1767,
+  "ite": 92886,
+  "tool_calls": 5,
+  "wall_s": 36.9
+ },
+ {
+  "task": "debug",
+  "cond": "opt",
+  "rep": 3,
+  "agents": [
+   "af3351d604e64dda5"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ]
+  },
+  "success": true,
+  "input": 8,
+  "cache_write": 25179,
+  "cache_read": 87175,
+  "output": 1037,
+  "ite": 45384,
+  "tool_calls": 4,
+  "wall_s": 23.7
+ },
+ {
+  "task": "feature",
+  "cond": "base",
+  "rep": 3,
+  "agents": [
+   "a09d917295818be2e"
+  ],
+  "hidden": {
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 12,
+  "cache_write": 54862,
+  "cache_read": 402828,
+  "output": 4286,
+  "ite": 130302,
+  "tool_calls": 6,
+  "wall_s": 44.8
+ },
+ {
+  "task": "feature",
+  "cond": "opt",
+  "rep": 3,
+  "agents": [
+   "a2eef2ae1c70d49a8"
+  ],
+  "hidden": {
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 10,
+  "cache_write": 31818,
+  "cache_read": 137217,
+  "output": 3128,
+  "ite": 69144,
+  "tool_calls": 6,
+  "wall_s": 38.8
+ },
+ {
+  "task": "research",
+  "cond": "base",
+  "rep": 3,
+  "agents": [
+   "af2fa493df8ee8286"
+  ],
+  "hidden": {},
+  "success": true,
+  "input": 8,
+  "cache_write": 51982,
+  "cache_read": 240878,
+  "output": 1448,
+  "ite": 96313,
+  "tool_calls": 4,
+  "wall_s": 27.1,
+  "answers_correct": "8/8"
+ },
+ {
+  "task": "research",
+  "cond": "opt",
+  "rep": 3,
+  "agents": [
+   "a6256db668a884b07"
+  ],
+  "hidden": {},
+  "success": true,
+  "input": 10,
+  "cache_write": 35093,
+  "cache_read": 138557,
+  "output": 1282,
+  "ite": 64142,
+  "tool_calls": 6,
+  "wall_s": 30.8,
+  "answers_correct": "8/8"
+ },
+ {
+  "task": "multi",
+  "cond": "base",
+  "rep": 3,
+  "agents": [
+   "a545e7519b70b53ca",
+   "afdcc9ad574709eab",
+   "a9629bb939bd58f47"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ],
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 32,
+  "cache_write": 137968,
+  "cache_read": 940339,
+  "output": 6160,
+  "ite": 297326,
+  "tool_calls": 20,
+  "wall_s": 36.7,
+  "answers_correct": "4/4"
+ },
+ {
+  "task": "multi",
+  "cond": "opt",
+  "rep": 3,
+  "agents": [
+   "aaa67b8a9b7ad133e",
+   "a5ca7c4dd153a095f",
+   "a722587d979f189fb"
+  ],
+  "hidden": {
+   "debug": [
+    3,
+    0
+   ],
+   "feature": [
+    6,
+    0
+   ]
+  },
+  "success": true,
+  "input": 22,
+  "cache_write": 84994,
+  "cache_read": 243518,
+  "output": 4218,
+  "ite": 151706,
+  "tool_calls": 12,
+  "wall_s": 31.8,
+  "answers_correct": "4/4"
+ }
+]

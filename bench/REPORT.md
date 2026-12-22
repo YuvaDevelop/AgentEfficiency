@@ -1,7 +1,24 @@
-# AgentEfficiency unified system: benchmark evidence (2026-12-13)
+# AgentEfficiency unified system: benchmark evidence (rounds A-C 2026-12-13, round D 2026-12-22)
 
-**Result: round B (full optimized system) vs unoptimized workflow, same 8 tasks, same model (Sonnet subagents):
--46.8% cost, -65.2% raw tokens, -20.9% wall time, -22.9% output tokens, identical pass rate (8/8 vs 8/8).**
+**Round D (current): full system vs baseline, 4 tasks, 3 runs each, 24 runs (36 agents), claude-sonnet-5-6.**
+
+| | Run 1 | Run 2 | Run 3 | Total |
+|---|---:|---:|---:|---:|
+| Cost (ITE) | -51.0% | -48.0% | -46.4% | **-48.6%** |
+| Raw tokens | -66.8% | -65.6% | -63.8% | **-65.4%** |
+| Output tokens | -37.1% | -36.8% | -29.3% | **-34.5%** |
+| Wall time | -20.3% | +89.9% | -14.0% | +19.4% (no reliable gain) |
+
+Quality: every code run passed its hidden tests, and all 72 research answers were correct, in both setups. A script matched
+64 answers to the key; the other 8 give the same values in different words and were checked by hand.
+Raw data: evidence/report_r4.json. Exact prompts: BRIEFS.md. Both agent types were cache-warm before each run set.
+Between runs 2 and 3 the og token estimate changed from 4 to 2.5 characters per token with thresholds scaled to match;
+the selected text was identical on 40 test lookups. The ae-worker prompt was the same in all three runs.
+
+# Rounds A-C (2026-12-13)
+
+**Result: round B (full optimized system) vs unoptimized workflow, same 4 tasks in both setups, same model (Sonnet subagents):
+-46.8% cost, -65.2% raw tokens, -20.9% wall time, -22.9% output tokens, identical pass rate (4/4 vs 4/4).** The wall-time gain did not repeat in round D.
 
 ## Conditions
 | | Baseline ("unoptimized") | Optimized |
@@ -47,7 +64,7 @@ Token overhead (index lines, routing tail, headers) is inside the measured total
 
 ## Targets
 - 50-70% fewer total tokens: **met on raw tokens (-65%)**; cost-weighted -47% (just under 50%). Research-only tasks: -11% to -27%.
-- Faster: -21% wall in round B; research equal.
+- Faster: -21% wall in round B, not confirmed by round D.
 - No measurable quality loss: none observed (hidden tests + answer key), but n = 1 run per cell per round.
   Run-to-run spread is about +-20% (opt research 60.8K in B vs 74.0K in C). Treat percentages as estimates.
 

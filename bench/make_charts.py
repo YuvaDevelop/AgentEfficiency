@@ -6,6 +6,7 @@ Palette: categorical slots 1-2 (blue, orange) of the validated reference palette
 from __future__ import annotations
 
 import json
+import statistics
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -114,28 +115,29 @@ def totals(rows: list[dict]) -> dict:
 
 
 def charts() -> dict[str, callable]:
-    r1, r2, r3 = load("report_r1.json"), load("report_r2.json"), load("report_r3.json")
-    by = {(r["task"], r["cond"]): r for r in r2}
+    r1, r2, r3, r4 = (load(f"report_r{i}.json") for i in (1, 2, 3, 4))       # rounds A, B, C, D
+    mean = lambda k, c: statistics.mean(r["ite"] for r in r4 if r["task"] == k and r["cond"] == c) / 1000
     tasks = [("debug", "Debug (root cause)"), ("feature", "Feature (6 hidden tests)"),
              ("research", "Doc research (8 Qs)"), ("multi", "Multi-agent (3 workers)")]
-    base = [by[(k, "base")]["ite"] / 1000 for k, _ in tasks]
-    opt = [by[(k, "opt")]["ite"] / 1000 for k, _ in tasks]
-    t2 = totals(r2)
-    pct = lambda k: 100 * (1 - t2["opt"][k] / t2["base"][k])
+    base = [mean(k, "base") for k, _ in tasks]
+    opt = [mean(k, "opt") for k, _ in tasks]
+    t4 = totals(r4)
+    pct = lambda k: 100 * (1 - t4["opt"][k] / t4["base"][k])
     deltas = [("Raw tokens", pct("raw")), ("Cost (cache-weighted)", pct("ite")),
-              ("Output tokens", pct("out")), ("Wall-clock time", pct("wall"))]
-    rounds = [("A: og + rtk + briefs", totals(r1)), ("B: + ae-worker, fixes", t2), ("C: research + og ask", totals(r3))]
+              ("Output tokens", pct("out"))]
+    rounds = [("A: og + rtk + briefs", totals(r1)), ("B: + ae-worker, fixes", totals(r2)), ("C: research + og ask", totals(r3)),
+              ("D: full system, 3 runs", t4)]
     rcut = [100 * (1 - t["opt"]["ite"] / t["base"]["ite"]) for _, t in rounds]
     look = [("Whole file", 100.0, "20/20"), ("og read -q", 31.3, "16/20"), ("og ask (n=6)", 3.4, "13/20")]
     return {
         "per-task": lambda t: grouped(
             t, "Cost per task: baseline vs AgentEfficiency",
-            "Thousand input-token equivalents per task (lower is better). Same tasks, same model, all hidden tests passed.",
+            "Thousand input-token equivalents, mean of 3 runs (lower is better). Same model, all hidden tests passed.",
             [c for _, c in tasks], base, opt, ("Baseline (general-purpose agent, plain prompt)", "AgentEfficiency"),
             300, [0, 50, 100, 150, 200, 250, 300], lambda v: f"{v:.0f}K",
             lambda v, i, va: f"{v:.1f}K" if i == 0 else f"{v:.1f}K  (-{100 * (1 - v / va):.0f}%)"),
         "savings": lambda t: single(
-            t, "What the full system saves", "Reduction vs baseline across all 8 tasks, round B (higher is better)",
+            t, "What the full system saves", "Reduction vs baseline: 4 tasks, 3 runs each, round D (higher is better)",
             [d for d, _ in deltas], [v for _, v in deltas], 80, [0, 20, 40, 60, 80], lambda v: f"{v:.0f}%",
             lambda k, v: f"-{v:.1f}%"),
         "fixed-prompt": lambda t: single(

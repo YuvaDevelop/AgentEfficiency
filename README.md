@@ -4,8 +4,8 @@
 
 ### Cut your AI agents' token bill in half. Keep every bit of their intelligence.
 
-**−47% cost · −65% tokens · −21% time · 0 quality loss**<br>
-measured on real coding, debugging, research and multi-agent tasks, graded by hidden tests
+**−49% cost · −65% tokens · no quality loss measured**<br>
+sub-agent work on coding, debugging, research and multi-agent tasks, 3 runs each, graded by hidden tests
 
 [![CI](https://github.com/YuvaDevelop/AgentEfficiency/actions/workflows/ci.yml/badge.svg)](https://github.com/YuvaDevelop/AgentEfficiency/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
@@ -15,7 +15,7 @@ measured on real coding, debugging, research and multi-agent tasks, graded by hi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/per-task-dark.svg">
-  <img alt="Cost per task: baseline vs AgentEfficiency. Debug 91.0K to 45.7K (-50%), Feature 133.1K to 60.9K (-54%), Doc research 67.9K to 60.8K (-10%), Multi-agent 271.5K to 132.3K (-51%)" src="docs/charts/per-task-light.svg" width="760">
+  <img alt="Cost per task: baseline vs AgentEfficiency. Debug 96.2K to 45.2K (-53%), Feature 130.6K to 68.0K (-48%), Doc research 103.8K to 61.4K (-41%), Multi-agent 294.9K to 147.2K (-50%)" src="docs/charts/per-task-light.svg" width="760">
 </picture>
 
 </div>
@@ -88,39 +88,45 @@ flowchart LR
 | Layer | Controls | How |
 |---|---|---|
 | **1. ObjectGraph (`og`)** | which context enters | Big docs become a graph of nodes. Agents fetch the sections they need plus prerequisites and pinned warnings, not the whole file. Falls back to the whole file whenever selection looks risky. |
-| **2. Router + lean agents** | who does the work | 1-3 tool calls stay inline. Parallel work goes to `ae-worker` (5 tools, 19.5K fixed prompt). Shared fact ledger (`og kb`) so workers never repeat research. |
+| **2. Router + lean agents** | who does the work | 1-3 tool calls stay inline. Parallel work goes to `ae-worker` (file, shell and `og` tools only, 19.5K fixed prompt). Shared fact ledger (`og kb`) so workers never repeat research. |
 | **3. STE-LEAN protocol** | what agents say to each other | Briefs and reports in ASD-STE100 Simplified Technical English: GOAL / SCOPE / DONE WHEN / LIMIT in, STATUS / RESULT / EVIDENCE out. Negations and caveats are never dropped. |
-| **4. Output compression** | what tools and replies cost | rtk compresses shell output; adaptive voice levels for agent traffic; full sentences kept for warnings, irreversible steps and anything sent as you. |
+| **4. Output compression** | what tools and replies cost | rtk compresses shell output (never pytest results; no rewriting in auto mode, where it causes refused calls; run the installer again after `rtk init`, which restores its own hook); adaptive voice levels for agent traffic; full sentences kept for warnings, irreversible steps and anything sent as you. |
 
 ---
 
 ## 📊 Benchmarks
 
-Same 8 tasks, same model (Claude Sonnet sub-agents), graded by **hidden tests and an answer key the agents
+Same 4 tasks in both setups, same model (Claude Sonnet sub-agents), graded by **hidden tests and an answer key the agents
 never see**. Token counts are exact, parsed from the agent transcripts, not estimated.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/savings-dark.svg">
-  <img alt="What the full system saves: raw tokens -65.2%, cost -46.8%, output tokens -22.9%, wall-clock time -20.9%" src="docs/charts/savings-light.svg" width="760">
+  <img alt="What the full system saves: raw tokens -65.4%, cost -48.6%, output tokens -34.5%" src="docs/charts/savings-light.svg" width="760">
 </picture>
 
-### Round B: full system vs baseline
+### Round D: full system vs baseline, 3 runs per task
 
-| Task | Setup | Turns | Tool calls | Cache write | Cache read | Output | Cost (ITE) | USD* | Wall (s) | Hidden tests |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|:-:|
-| debug | Baseline | 5 | 5 | 41,945 | 307,529 | 1,563 | 91,009 | 0.273 | 28 | ✅ |
-| debug | **AgentEfficiency** | 6 | 6 | 21,765 | 128,845 | 1,124 | **45,723** | 0.137 | 21 | ✅ |
-| feature | Baseline | 8 | 8 | 46,424 | 532,494 | 4,363 | 133,110 | 0.399 | 51 | ✅ |
-| feature | **AgentEfficiency** | 7 | 8 | 24,460 | 163,634 | 2,799 | **60,947** | 0.183 | 34 | ✅ |
-| research | Baseline | 5 | 7 | 19,709 | 341,136 | 1,819 | 67,855 | 0.204 | 24 | ✅ |
-| research | **AgentEfficiency** | 6 | 7 | 28,671 | 141,493 | 2,160 | **60,800** | 0.182 | 28 | ✅ |
-| multi (3 workers) | Baseline | 17 | 19 | 105,780 | 1,098,837 | 5,876 | 271,525 | 0.815 | 34 | ✅ |
-| multi (3 workers) | **AgentEfficiency** | 14 | 16 | 65,139 | 287,031 | 4,424 | **132,274** | 0.397 | 25 | ✅ |
-| **Total** | Baseline | | | | | 13,621 | 563,499 | 1.691 | 137 | 8/8 |
-| **Total** | **AgentEfficiency** | | | | | 10,507 | **299,744** | **0.899** | **108** | **8/8** |
+| Task | Setup | Tool calls | Cache write | Cache read | Output | Cost (ITE), mean | Range of 3 runs | Tests or answer key |
+|---|---|---:|---:|---:|---:|---:|---:|:-:|
+| debug | Baseline | 5.3 | 43,485 | 311,347 | 2,140 | 96,202 | 92.6-103.1K | ✅ 3/3 |
+| debug | **AgentEfficiency** | 4.0 | 24,964 | 87,272 | 1,045 | **45,163** | 44.9-45.4K | ✅ 3/3 |
+| feature | Baseline | 6.7 | 55,445 | 377,743 | 4,703 | 130,605 | 122.8-138.7K | ✅ 3/3 |
+| feature | **AgentEfficiency** | 5.3 | 31,164 | 134,829 | 3,103 | **67,964** | 63.6-71.2K | ✅ 3/3 |
+| research | Baseline | 7.7 | 50,385 | 313,569 | 1,881 | 103,752 | 96.3-112.5K | ✅ 3/3 |
+| research | **AgentEfficiency** | 5.7 | 34,634 | 123,234 | 1,155 | **61,402** | 55.4-64.7K | ✅ 3/3 |
+| multi (3 workers) | Baseline | 18.7 | 138,868 | 915,387 | 5,946 | 294,885 | 279.3-308.0K | ✅ 3/3 |
+| multi (3 workers) | **AgentEfficiency** | 11.3 | 81,263 | 241,053 | 4,298 | **147,197** | 144.3-151.7K | ✅ 3/3 |
+| **All tasks** | Baseline | | | | 14,670 | 625,443 | | 12/12 |
+| **All tasks** | **AgentEfficiency** | | | | 9,601 | **321,726 (−48.6%)** | | **12/12** |
+
+The cost saving per run was −51.0%, −48.0% and −46.4%.
+
+**Speed: no reliable gain.** Runs 1 and 3 finished 20% and 14% sooner, run 2 took 90% longer, and the total is 19% slower.
+In run 2 two optimized agents took 170 and 160 seconds; the first spent 133 of them waiting for one API reply. An earlier version of this
+README claimed −21% time from one run; we withdrew it.
 
 \* **Cost (ITE)** = input-token equivalents = input + 1.25 × cache write + 0.1 × cache read + 5 × output
-(the relative prices of Anthropic's API). USD assumes $3 per million ITE. Optimization overhead (index lines,
+(the relative prices of Anthropic's API). Optimization overhead (index lines,
 routing hints, og/hook runtime) is **included** in these totals.
 
 | Condition | Baseline ("how people use agents today") | AgentEfficiency |
@@ -143,7 +149,7 @@ routing hints, og/hook runtime) is **included** in these totals.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/charts/rounds-dark.svg">
-  <img alt="Cost reduction per round: A (og + rtk + briefs) -3.1%, B (+ ae-worker and fixes) -46.8%, C (research + og ask) -26.5%" src="docs/charts/rounds-light.svg" width="760">
+  <img alt="Cost reduction per round: A (og + rtk + briefs) -3.1%, B (+ ae-worker and fixes) -46.8%, C (research + og ask) -26.5%, D (full system, 3 runs per task) -48.6%" src="docs/charts/rounds-light.svg" width="760">
 </picture>
 
 | Round | Change | Cost change | Lesson |
@@ -151,12 +157,28 @@ routing hints, og/hook runtime) is **included** in these totals.
 | **A** | Smart doc reading + rtk + short briefs, still on general-purpose agents | **−3.1%** | Real savings (10-20K per task) were **drowned by the 60K fixed prompt**. Optimizing text alone is not enough. |
 | **B** | + `ae-worker` lean agent, `rtk proxy` rule for test counts | **−46.8%** | The fixed prompt was the bottleneck. Cutting tool schemas tripled the gain. |
 | **C** | + `og ask` batch lookups (research task only) | **−26.5%** | Chaining 8 doc reads overflowed shell output (105 KB); batching fixed it (13 KB). |
+| **D** | Full system after the real-use fixes below, 3 runs per task, newer Sonnet | **−48.6%** | The saving repeats. The time saving did not. |
 
 **Bottlenecks we found and fixed along the way:**
 1. **Sub-agent fixed prompt (60K → 19.5K on our setup).** Biggest single lever.
 2. **Cold-cache fan-out.** Parallel agents launched together each pay the full cache write; a staggered start re-reads 32K of 60K from cache.
 3. **rtk misreports pytest** ("No tests collected" when tests ran). Rule: `rtk proxy` for test counts, hashes and diffs.
 4. **Shell output truncation** when chaining doc reads. Fix: `og ask`, one call with a shared budget.
+
+### After ten days of real use (one machine, 13-22 December 2026)
+
+We audited our own transcripts. Two of our ideas did not survive contact with real work, so we changed them.
+
+| Finding | Evidence | Change |
+|---|---|---|
+| The lean agent holds up | median first call: `ae-worker` 21.0K tokens (200 runs), general-purpose 60.1K (59 runs) | none needed |
+| Blocking large doc reads did not save tokens | 44 blocks, 38 files read in full anyway, including all 12 over 5K tokens | the Read hook now acts only above one Read page (~25K tokens) |
+| `og gain` counted those blocks as 95.9% saved | same data | it now reports re-reads and a net figure |
+| Automatic rtk rewriting clashes with Claude Code auto mode | 139 refused calls: 76 rewritten, 63 in the same message as a refused or changed call | `rtk_hook.py` skips auto mode; agents type `rtk` themselves |
+| cavecrew agents had no `tools:` line | ~61K tokens on the first call | the installer adds one if it is missing |
+
+Round D ran with these changes. The saving stayed about the same as in round B (−48.6% vs −46.8%), on a newer model,
+so we do not claim that they save extra tokens in the benchmark. They fix waste seen in real use.
 
 ### 📏 Your numbers will differ: measure your own first call
 
@@ -183,9 +205,13 @@ Our measured first-call split (from the transcripts, per agent):
 - **Restrict tools in the agent file** (`tools:` in the frontmatter, as `agents/ae-worker.md` does). Measured here:
   `ae-worker` ran on a machine with many MCP servers connected and still started at ~19.8K, so this route did not
   load the MCP registry. The CLI-flag route is **not yet compared side by side**; measure the route you use.
+- **Restart after editing an agent file.** An open session may keep the old tool list for a while.
 - **Skills can outweigh tools.** Loading our own `SKILL.md` (11.2K characters) added **~4.5-5.2K tokens** in real
   sessions, not the ~2.8K that characters ÷ 4 predicts. Skill markdown runs about **2.2-2.5 characters per token**.
-  Keep always-on text short ([`rules/CORE.md`](rules/CORE.md), 20 lines) and load full skills only when used.
+  Keep always-on text short ([`rules/CORE.md`](rules/CORE.md), under 30 lines) and load full skills only when used.
+
+- **One user report:** k2718 (Reddit) measured **80% less** starting context per sub-agent after moving a custom
+  superpowers setup to the lean agent. First-call size only, not a full-task result.
 
 Measure yours in one command (reads `~/.claude/projects`, standard library only):
 
@@ -206,15 +232,18 @@ file) and stop only when the answer is *stated* in what they read. Every agent r
 
 ### Honest limits
 
-- **n = 1 run per cell per round.** Run-to-run spread is about ±20% (the same research task cost 60.8K in round B and 74.0K in round C). Treat the percentages as estimates, not laws.
-- Research-only tasks save less (−10% to −27%): there the fixed prompt is most of the cost and baselines already grep well.
+- **3 runs per task in round D, 1 in rounds A-C.** One machine, one model family, small tasks. Treat the percentages as estimates, not laws.
+- Not covered by round D: the `ae-reviewer` agent and the "missing tool" rule in `ae-worker`. The change of the `og` token estimate came between runs 2 and 3; it selects the same text on 40 test lookups.
+- Research-only savings vary most: −10% in round B, −27% in C, −33% to −46% in D. They depend on how well the baseline greps.
 - The baseline still loaded the author's global rules file, so it is slightly better than a truly vanilla setup. Real-world savings are likely **higher**, not lower.
 - **Fixed costs depend on the setup.** The 60K / 19.5K constants are from one machine; see [measure your own first call](#-your-numbers-will-differ-measure-your-own-first-call).
-- `og` budgets use a characters ÷ 4 token estimate. Real markdown runs closer to 2.2-2.5 characters per token, so real reads are about a third larger than the budget says.
+- **It pays when you use sub-agents.** A single agent on one long task gains much less: the fixed prompt is written once, then the work itself dominates. Extra tool rounds can even cost more. Measure before you adopt it for that.
+- `og` estimates 2.5 characters per token, measured on real Markdown (2.2-2.56). It is an estimate, not a tokenizer.
+- `og` reads documents, not code. In a large codebase, workers still search blindly unless you add a code index such as [codegraph](https://github.com/colbymchenry/codegraph).
 - Overhead: each `og` call takes 0.26-0.34 s; the Claude Read hook adds ~0.1 s per file read.
 
 Everything is reproducible: [`bench/`](bench) has the fixture builder, hidden-test grader, transcript usage
-meter, first-call meter (`first_call.py`), chart generator and raw JSON. See [`bench/REPORT.md`](bench/REPORT.md).
+meter, first-call meter (`first_call.py`), the exact [briefs](bench/BRIEFS.md), chart generator and raw JSON. See [`bench/REPORT.md`](bench/REPORT.md).
 
 ---
 
@@ -232,7 +261,7 @@ og kb find "date ranges"                  # facts other agents already confirmed
 - **Lossless.** Markdown → ObjectGraph conversion is byte-exact (round-trip verified on 6,600+ local files).
 - **Safe by default.** Warnings and safety rules are pinned and always delivered. Low coverage → whole file. Big whole files → handed to your editor's normal Read.
 - **Shared, not tangled.** One SQLite index (WAL) shared by all parallel agents; content-hash cache with incremental updates; each agent keeps its own de-dup session.
-- **Everywhere.** CLI, MCP server (`og_read`, `og_get`, `og_index`, `og_search`, `og_kb`), and an optional Claude Code hook that turns a first whole-file read of a large `.md` into its index.
+- **Everywhere.** CLI, MCP server (`og_read`, `og_get`, `og_index`, `og_search`, `og_kb`), and an optional Claude Code hook that answers a whole-file read of a `.md` too big for one Read (~25K tokens) with its index first.
 - **Spec-compliant.** CI runs the official `.og` conformance suite from OpenGigantic/hachi plus 300 randomized resolver/role-view property tests.
 
 ---
@@ -248,7 +277,7 @@ og kb find "date ranges"                  # facts other agents already confirmed
 | **Bug fixing** | Root cause, not symptom: briefs force "fix at the root, every caller correct" with a test as the DONE WHEN |
 | **Docs Q&A / onboarding** | `og ask` answers dozens of questions over large docs in one call with line numbers |
 | **Security / pentest work** | Long methodology docs and tool output without blowing the context window |
-| **Rate-limited or budget-capped plans** | Same work, about half the usage: your weekly limit lasts roughly twice as long |
+| **Rate-limited or budget-capped plans** | About half the usage for the sub-agent part of your work |
 | **Local / small-context models** | Selective doc delivery keeps prompts inside small context windows |
 | **Prompt & agent builders** | A measured, reproducible baseline for your own optimizations (`bench/`) |
 
@@ -259,10 +288,11 @@ og kb find "date ranges"                  # facts other agents already confirmed
 | Path | What |
 |---|---|
 | [`skills/AgentEfficiency/SKILL.md`](skills/AgentEfficiency/SKILL.md) | The full rules: router, STE-LEAN brief template, voice levels, multi-agent protocol, og usage |
-| [`rules/CORE.md`](rules/CORE.md) | 20-line always-on version for any AI |
+| [`rules/CORE.md`](rules/CORE.md) | Short always-on version for any AI |
 | [`adapters/`](adapters) | CORE rules pre-wrapped for Cursor, Copilot, AGENTS.md, Windsurf, Cline, Kiro, Gemini, Claude + `SYSTEM_PROMPT.md` + MCP configs |
 | [`tools/og/`](tools/og) | ObjectGraph engine, CLI, MCP server, Claude hook, tests |
-| [`agents/ae-worker.md`](agents/ae-worker.md) | The lean worker agent |
+| [`agents/ae-worker.md`](agents/ae-worker.md) | The lean worker agent. Add `model: opus` (or another model) above `tools:` if you want; the installer keeps that line |
+| [`agents/ae-reviewer.md`](agents/ae-reviewer.md) | Reviewer with Read, Grep and Glob only: no shell, so it cannot change your files |
 | [`bench/`](bench) | Benchmark fixture, grader, usage meter, first-call meter, chart generator, raw results |
 | [`install.py`](install.py) | One cross-platform installer |
 
@@ -284,6 +314,8 @@ The skill works without them and uses them when present. `python install.py --cl
 **Does compressing text make the model dumber?** No, and that is the core rule: only *written* text is compressed, never reasoning. Every compression level keeps negations, caveats, code, paths and numbers verbatim, and every task ends with a check (test, command) before "done". The benchmark found zero quality loss.
 
 **Do I need Claude?** No. The rules work in any AI; `og` is plain Python with a CLI and an MCP server. The sub-agent savings apply to any tool that spawns agents with large tool schemas.
+
+**What if a lean worker needs a tool it does not have?** It reports `STATUS: blocked` and names the tool; the main session reruns that job on a general agent. Browser, web and other MCP jobs should go there from the start.
 
 **Will it overwrite my AGENTS.md / CLAUDE.md?** No. It adds a marked block and keeps your content; re-running is idempotent. `--dry-run` shows everything first.
 
