@@ -1,13 +1,14 @@
 name: CI
 on:
   push:
+    branches: ["**"]            # not tags: a release tag points at a commit that was already tested
   pull_request:
 jobs:
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest, macos-26-intel]   # Intel: arm64 macOS runners often have no capacity
         python: ["3.9", "3.13"]
         exclude:
           - os: ubuntu-latest   # Ubuntu 26.04 runners ship no Python 3.9 build; 3.9 is covered on Windows and macOS
