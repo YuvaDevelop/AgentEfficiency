@@ -73,7 +73,7 @@ def main() -> None:
         try:
             if method == "initialize":
                 res = dict(protocolVersion=msg.get("params", {}).get("protocolVersion", "2024-11-05"),
-                           capabilities=dict(tools={}), serverInfo=dict(name="og", version="1.0.0"))
+                           capabilities=dict(tools={}), serverInfo=dict(name="og", version="1.1.0"))
             elif method == "tools/list":
                 res = dict(tools=TOOLS)
             elif method == "tools/call":
