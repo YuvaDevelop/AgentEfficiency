@@ -14,7 +14,8 @@ precise, caveman compresses it, rtk compresses tool output.
 | `og_store.py` | SQLite cache (`~/.claude/og-cache`): content-hash incremental index, node hash check, session de-dup, workspace search, usage log |
 | `og.py` | CLI + shared API (`og read/index/get/search/convert/ws/gain`) |
 | `og_mcp.py` | MCP server (`og_read`, `og_index`, `og_get`, `og_search`), registered at user scope |
-| `og_hook.py` | PreToolUse Read hook: first whole Read of a large `.md` returns the index; a repeat Read is allowed |
+| `og_hook.py` | PreToolUse Read hook: a `.md` too big for one Read (~25K tokens) returns its index first; a repeat Read is allowed |
+| `rtk_hook.py` | PreToolUse Bash hook: runs `rtk hook claude`, except in auto mode and for pytest |
 | `test_og.py` | spec conformance, Theorem 1 + Prop. 1 on 300 random graphs, budgets, auto mode, store, CLI, MCP, hook; `--corpus` = round trip of every local .md |
 | `bench_og.py` | offline benchmark: tokens and evidence recall vs whole file and BM25 |
 
@@ -35,7 +36,7 @@ Author hints inside Markdown (invisible when rendered): `<!-- og: requires=node-
 ## Safety rules built in
 
 - Conversion never changes content: every node keeps its verbatim lines; a file that does not round-trip byte for byte is refused.
-- Whole file when: no question, `-c deep`, file < 1,200 tokens, predicted share >= 0.6, no node matches, or the selection misses > 20% of the question's terms.
+- Whole file when: no question, `-c deep`, file < 1,920 tokens, predicted share >= 0.6, no node matches, or the selection misses > 20% of the question's terms.
 - Budgets shorten nodes (full -> passages -> dense) but never drop a node or a warning.
 - Pinned nodes (warnings, safety/security/rules headings, front matter) always come along.
 - Hook: never blocks twice; any hook error allows the Read; `OG_HOOK=0` turns it off.

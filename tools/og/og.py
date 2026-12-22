@@ -7,7 +7,7 @@
   og convert FILE... [--out DIR]                                          write .og (fidelity-checked)
   og ws [ROOT ...]                                                         incremental workspace index
   og gain                                                                  delivered vs whole-file tokens
-  og kb find "query" | og kb add "topic" "fact" [-e path:line] | og kb claim "topic"   shared facts across agents
+  og kb find "query" | og kb add "topic" "fact" [-e path:line] | og kb claim "topic" --agent NAME   shared facts across agents
 Session de-dup key: --session or $OG_SESSION (one per agent conversation; off by default).
 """
 from __future__ import annotations
@@ -24,7 +24,7 @@ import og_engine as E  # noqa: E402
 from og_format import est_tokens, serialize  # noqa: E402
 from og_store import Store, norm  # noqa: E402
 
-INLINE_MAX_TOKENS = 6000          # ~24K chars: largest whole file og prints inline
+INLINE_MAX_TOKENS = 9600          # ~24K chars: largest whole file og prints inline
 # Folders/files `og search` and `og ws` index. Override with OG_ROOTS (os.pathsep-separated) for other IDEs.
 DEFAULT_ROOTS = [r for r in os.environ.get("OG_ROOTS", "").split(os.pathsep) if r] or [
     str(Path.home() / ".claude" / "skills"), str(Path.home() / ".claude" / "CLAUDE.md"), str(Path.home() / ".claude" / "rules")]
@@ -47,7 +47,7 @@ def op_read(store: Store, path: str, query: str = "", complexity: str = "lookup"
     res = E.auto_read(doc, query, complexity, role, budget, store.delivered(session, path), ref_prefix=Path(path).name)
     if res.mode == "full" and res.tokens > INLINE_MAX_TOKENS:
         # Shell/MCP output truncates near 30K chars: never dump a big file there. Hand off to the Read tool.
-        store.log(session, "read", path, "redirect", 0, res.file_tokens, res.reason)
+        store.log(session, "read", path, "redirect", res.file_tokens, res.file_tokens, res.reason)
         return (f"<!-- og: mode=whole-file-needed ({res.file_tokens}t) | {res.reason} -->\n"
                 f"Use the Read tool on {path} (whole file; the og hook allows it now), or Read with offset/limit "
                 f"at the L lines below. Nodes marked * match the question.\n" + E.index_text(doc, role, query, "hinted"))
@@ -77,16 +77,21 @@ def op_ask(store: Store, spec: str, hits: int = E.ASK_HITS, role: str = "all") -
     if not items:
         return "og ask: no questions (format: 'id [file: path] question' or 'path :: question')"
     out = [f"<!-- og ask: {len(items)} questions, top {hits} line windows each. Not there? og read <file> -q \"...\" -->"]
+    counted: set[str] = set()
     for qid, path, q in items:
+        full = 0
         try:
             doc = store.load(path)
             body = E.hits_text(E.line_hits(doc, q, role, hits)) or "(no lexical match)"
             nodes = E.visible(doc, role)
+            if norm(path) not in counted:                  # one whole-file Read would have served every question on it
+                counted.add(norm(path))
+                full = sum(est_tokens(n.markdown()) for n in nodes)
             top = E.BM25([n.markdown() for n in nodes]).rank(E.query_terms(q))[:3]
             body += "\nnodes: " + ", ".join(f"{Path(path).name}#{nodes[i].id}" for i, _ in top) if top else ""
         except (OSError, ValueError) as e:
             body = f"(error {type(e).__name__}: {e})"
-        store.log("", "ask", path, "lines", E.est_tokens(body), 0, qid)
+        store.log("", "ask", path, "lines", E.est_tokens(body), full, qid)
         out.append(f"## {qid} | {path}\n{body}")
     return "\n".join(out)
 
@@ -143,12 +148,15 @@ def op_convert(store: Store, paths: list[str], out: str = "") -> str:
 
 
 def op_kb(store: Store, action: str, args: list[str], evidence: str = "", agent: str = "") -> str:
-    agent = agent or os.environ.get("OG_AGENT", "") or f"pid{os.getppid()}"
+    agent = agent or os.environ.get("OG_AGENT", "")
     if action == "add":
         if len(args) < 2:
             raise SystemExit('usage: og kb add "<topic>" "<fact>" [-e path:line]')
-        return f"kb#{store.kb_add(args[0], args[1], evidence, agent)} saved"
+        note = "" if not evidence or store._ev_sha(evidence) else " (evidence file not found: later changes will not be flagged)"
+        return f"kb#{store.kb_add(args[0], args[1], evidence, agent)} saved{note}"
     if action == "claim":
+        if not agent:       # a guessed id locks the same agent out (new shell) or lets two agents in (shared MCP server)
+            return "not claimed: say who you are with --agent <name> (MCP: agent) or $OG_AGENT"
         ok, holder = store.kb_claim(args[0], agent)
         return f"claimed: {args[0]}" if ok else f"taken by {holder}: wait for its facts (og kb find), do not repeat"
     hits = store.kb_find(" ".join(args))

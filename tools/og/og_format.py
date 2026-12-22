@@ -15,7 +15,8 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
-TAU_MAX_TOKENS = 600          # paper 4.1: split a section further only above this size
+CHARS_PER_TOKEN = 2.5        # measured on real Markdown: 2.2-2.56 (own transcripts and an independent setup)
+TAU_MAX_TOKENS = 960          # paper 4.1: split a section further only above this size
 MAX_SPLIT_LEVEL = 4
 KEYWORDS_DENSE = 8
 KEYWORDS_INDEX = 6
@@ -45,8 +46,8 @@ OG_COMMENT_RE = re.compile(r"<!--\s*og:\s*(.*?)\s*-->")
 
 
 def est_tokens(text: str) -> int:
-    """Token estimate (~4 chars per token). Consistent across all measurements here."""
-    return max(1, math.ceil(len(text) / 4)) if text else 0
+    """Token estimate for Markdown. Every *_TOKENS threshold uses this unit."""
+    return max(1, math.ceil(len(text) / CHARS_PER_TOKEN)) if text else 0
 
 
 def terms(text: str) -> list[str]:

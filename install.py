@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,25 @@ CLAUDE = HOME / ".claude"
 BACKUPS = HOME / ".agent-efficiency-backups"
 BEGIN, END = "<!-- AgentEfficiency:begin -->", "<!-- AgentEfficiency:end -->"
 DRY = False
+
+
+def find_python(path: str, venv: str = "") -> str:
+    """Command that hooks can use later: Python 3.9+, outside the active virtual environment (hooks do not run in it)."""
+    dirs = [d for d in path.split(os.pathsep) if d and not (venv and Path(venv) in (Path(d), Path(d).parent))]
+    for name in ("python", "python3"):                       # many Linux/macOS systems have only python3
+        exe = shutil.which(name, path=os.pathsep.join(dirs)) if dirs else None
+        if not exe:
+            continue
+        try:
+            r = subprocess.run([exe, "-c", "import sys; print(sys.version_info >= (3, 9))"], capture_output=True, text=True, timeout=15)
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if r.stdout.strip() == "True":
+            return name
+    return f'"{Path(sys.executable).as_posix()}"'            # nothing usable on PATH: this interpreter works
+
+
+PY = find_python(os.environ.get("PATH", ""), os.environ.get("VIRTUAL_ENV", ""))
 
 # target -> (path inside the repo, header placed before the core rules)
 ADAPTERS = {
@@ -45,8 +65,12 @@ def log(msg: str) -> None:
     print(("[dry-run] " if DRY else "") + msg)
 
 
+BACKED_UP: set[Path] = set()      # a second edit in one run must not overwrite the copy of the original
+
+
 def backup(p: Path) -> None:
-    if p.exists() and not DRY:
+    if p.exists() and not DRY and p not in BACKED_UP:
+        BACKED_UP.add(p)
         shutil.copy2(p, p.with_name(p.name + ".bak-ae"))
 
 
@@ -112,16 +136,30 @@ def install_og() -> Path:
 def install_claude() -> None:
     copy_tree(KIT / "skills" / "AgentEfficiency", CLAUDE / "skills" / "AgentEfficiency")
     for f in (KIT / "agents").glob("*.md"):
-        log(f"copy agents/{f.name} -> {CLAUDE / 'agents'}")
-        if not DRY:
-            (CLAUDE / "agents").mkdir(parents=True, exist_ok=True)
-            shutil.copy2(f, CLAUDE / "agents" / f.name)
+        install_agent(f)
     dst = install_og()
     add_read_hook(dst)
+    wrap_rtk_hook(dst)
     register_mcp(dst)
     upsert_block(CLAUDE / "CLAUDE.md", core())
     companions()
-    log("done. Restart Claude Code. Check: og --help ; python " + str(dst / "test_og.py"))
+    lean_companions()
+    log("done. Restart Claude Code: open sessions may keep the old agent tools. Check: og --help ; python " + str(dst / "test_og.py"))
+
+
+def install_agent(src: Path) -> None:
+    """Install or update one agent file. A `model:` line you added (for example `model: opus`) is kept."""
+    dst = CLAUDE / "agents" / src.name
+    new = src.read_text(encoding="utf-8")
+    old = dst.read_text(encoding="utf-8") if dst.exists() else ""
+    model = next((x for x in old.split("\n---\n")[0].splitlines() if x.startswith("model:")), "")
+    if model and "\nmodel:" not in new.split("\n---\n")[0]:
+        new = new.replace("\ntools:", f"\n{model}\ntools:", 1)
+    if new == old:
+        log(f"unchanged {dst}")
+        return
+    backup(dst)
+    write(dst, new)
 
 
 COMPANIONS = {  # optional; the skill falls back to built-in agents/rules when they are missing
@@ -138,21 +176,76 @@ def companions() -> None:
         log(f"companion {name:16} {'found' if present else 'optional, not found -> ' + url}")
 
 
+# cavecrew agents ship without a tools: line, so each one loads every tool schema (~61K tokens before any work).
+COMPANION_TOOLS = {
+    "cavecrew-investigator.md": "Read, Grep, Glob, Bash",
+    "cavecrew-reviewer.md": "Read, Grep, Glob, Bash",
+    "cavecrew-builder.md": "Read, Edit, Write, Grep, Glob",      # its own rules say: no Bash
+}
+
+
+def lean_companions() -> None:
+    """Add a tools: line to installed cavecrew agents that have none; never change an existing one."""
+    for name, tools in COMPANION_TOOLS.items():
+        p = CLAUDE / "agents" / name
+        text = p.read_text(encoding="utf-8") if p.exists() else ""
+        head, sep, body = text[4:].partition("\n---\n")
+        if not text.startswith("---\n") or not sep or any(x.startswith("tools:") for x in head.splitlines()):
+            continue
+        backup(p)
+        write(p, f"---\n{head}\ntools: {tools}\n---\n{body}")
+
+
+RTK_HOOK = re.compile(r"""(^|[\\/"'\s])rtk(\.exe)?["']?\s+hook\s+claude\s*$""")
+PROGRAM = re.compile(r'"([^"]+)"|(\S+)')          # first word of a command, quoted or not
+
+
+def program(command: str) -> str:
+    m = PROGRAM.match(command.strip())
+    return os.path.expandvars(os.path.expanduser("".join(m.groups("")))) if m else ""
+
+
+def runs(command: str) -> bool:
+    return bool(shutil.which(program(command)))
+
+
+def wrap_rtk_hook(dst: Path) -> None:
+    """Point an existing `rtk hook claude` entry at rtk_hook.py, which skips auto mode and pytest."""
+    sp = CLAUDE / "settings.json"
+    s = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
+    hits = [h for e in s.get("hooks", {}).get("PreToolUse", []) for h in e.get("hooks", [])
+            if RTK_HOOK.search(h.get("command", ""))]
+    if not hits:
+        return
+    for h in hits:
+        rtk = program(h["command"])
+        path = f' "{rtk}"' if "/" in rtk or "\\" in rtk else ""       # a full path may not be on PATH
+        h.update(command=f'{PY} "{(dst / "rtk_hook.py").as_posix()}"{path}', timeout=15)
+    s.setdefault("env", {}).setdefault("RTK_SUPPRESS_HOOK_WARNING", "1")     # rtk does not recognize the wrapper
+    backup(sp)
+    write(sp, json.dumps(s, indent=2) + "\n")
+
+
 def add_read_hook(dst: Path) -> None:
     sp = CLAUDE / "settings.json"
     s = json.loads(sp.read_text(encoding="utf-8")) if sp.exists() else {}
     pre = s.setdefault("hooks", {}).setdefault("PreToolUse", [])
-    cmd = f'python "{(dst / "og_hook.py").as_posix()}"'
-    if any("og_hook.py" in h.get("command", "") for e in pre for h in e.get("hooks", [])):
+    cmd = f'{PY} "{(dst / "og_hook.py").as_posix()}"'
+    mine = [h for e in pre for h in e.get("hooks", []) if "og_hook.py" in h.get("command", "")]
+    broken = [h for h in mine if not runs(h["command"])]
+    if mine and not broken:
         log("Read hook already present")
         return
-    pre.append({"matcher": "Read", "hooks": [{"type": "command", "command": cmd, "timeout": 15}]})
+    for h in broken:                       # for example `python` on a machine that only has `python3`
+        h["command"] = cmd
+    if not mine:
+        pre.append({"matcher": "Read", "hooks": [{"type": "command", "command": cmd, "timeout": 15}]})
     backup(sp)
     write(sp, json.dumps(s, indent=2) + "\n")
 
 
 def register_mcp(dst: Path) -> None:
-    args = ["claude", "mcp", "add", "-s", "user", "og", "--", "python", (dst / "og_mcp.py").as_posix()]
+    args = ["claude", "mcp", "add", "-s", "user", "og", "--", PY.strip('"'), (dst / "og_mcp.py").as_posix()]
     if not shutil.which("claude"):
         log("claude CLI not found; register MCP later: " + " ".join(args))
         return

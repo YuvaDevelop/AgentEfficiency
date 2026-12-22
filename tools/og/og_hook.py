@@ -1,6 +1,10 @@
-"""PreToolUse hook for Read: progressive disclosure for large Markdown documents.
+"""PreToolUse hook for Read: progressive disclosure for Markdown documents too big for one Read.
 
-First whole-file Read of a large .md in a session -> denied once, with the compact index and the og commands
+Measured on 44 real blocks: all 12 files over 5K tokens were then read in full anyway, so blocking a file that
+fits in one Read only adds a round trip. Above Read's 25K-token page limit a whole read cannot succeed in one
+call, and the index with line numbers is what the agent needs next.
+
+First whole-file Read of such a .md in a session -> denied once, with the compact index and the og commands
 in the reason (costs ~5-15% of the file). The same Read again within 15 minutes is allowed (full-context
 fallback; also needed before Edit). Reads with offset/limit, small files and other types pass untouched.
 Disable: set OG_HOOK=0. Any error -> allow (never blocks work).
@@ -13,7 +17,7 @@ import sys
 import time
 from pathlib import Path
 
-MIN_TOKENS = 3200                 # paper 8.1: selective reading pays off above ~3,200 tokens
+MIN_TOKENS = 25_000               # one Read page
 MAX_INDEX_SHARE = 0.25            # if the index itself is this large, just read the file
 RETRY_WINDOW_S = 15 * 60
 EXTS = {".md", ".mdx", ".markdown"}
@@ -32,9 +36,10 @@ def decide(data: dict) -> dict | None:
         size = os.path.getsize(path)
     except OSError:
         return None
-    if size / 4 < MIN_TOKENS:
-        return None
     sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from og_format import CHARS_PER_TOKEN
+    if size / CHARS_PER_TOKEN < MIN_TOKENS:
+        return None
     import og_engine as E
     from og_format import est_tokens
     from og_store import Store, norm
@@ -45,7 +50,7 @@ def decide(data: dict) -> dict | None:
         "select ts from events where ((op='hook-deny' and session=?) or (op='read' and mode='redirect')) "
         "and path=? and ts>?", (session, key, time.time() - RETRY_WINDOW_S)).fetchone()
     if recent:
-        store.log(session, "hook-allow", path, "full", int(size / 4), int(size / 4), "retry after index")
+        store.log(session, "hook-allow", path, "full", int(size / CHARS_PER_TOKEN), int(size / CHARS_PER_TOKEN), "retry after index")
         return None
     doc = store.load(path)
     T = sum(est_tokens(n.markdown()) for n in doc.nodes)

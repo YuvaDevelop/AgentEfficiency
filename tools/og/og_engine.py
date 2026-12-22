@@ -15,15 +15,15 @@ from og_format import STOPWORDS, Doc, Node, est_tokens, terms
 
 K1, B = 1.2, 0.75
 DEFAULT_DEPTH = 3
-WHOLE_FILE_TOKENS = 1200       # paper 8.1: load shorter files whole
+WHOLE_FILE_TOKENS = 1920       # paper 8.1: load shorter files whole
 READ_THETA = 0.6               # predicted share above which the whole file is cheaper/safer
 COVERAGE_MIN = 0.8             # share of query terms (present in the doc) that the delivery must contain
 HINTS = 3
-PASSAGE_TRY_TOKENS = 4000
-SPLIT_BLOCK_TOKENS = 300       # lists/procedures/tables above this are cut into items/rows for passages      # above this, a dominant-node file is cut into passages instead of read whole
+PASSAGE_TRY_TOKENS = 6400
+SPLIT_BLOCK_TOKENS = 480       # lists/procedures/tables above this are cut into items/rows for passages      # above this, a dominant-node file is cut into passages instead of read whole
 COMPLEXITY = {                 # adaptive budgets: k nodes, passages per node, budget share of file, floor
-    "lookup": dict(k=3, passages=3, share=0.35, floor=900),
-    "task": dict(k=5, passages=0, share=0.6, floor=2000),
+    "lookup": dict(k=3, passages=3, share=0.35, floor=1440),
+    "task": dict(k=5, passages=0, share=0.6, floor=3200),
     "deep": dict(k=0, passages=0, share=1.0, floor=0),      # deep => whole file
 }
 
@@ -254,7 +254,7 @@ def routing_tail(doc: Doc, nodes: list[Node], sent: set[str], ranked: list[tuple
         rows.append(f"{n.id} | {est_tokens(n.markdown())}t | {n.title[:50]} | {', '.join(n.keywords[:4])}")
     out, used = [], 0
     for r in rows:
-        if used + est_tokens(r) > max(120, int(T * 0.06)):
+        if used + est_tokens(r) > max(192, int(T * 0.06)):
             out.append(f"... {len(rows) - len(out)} more: og index {ref_prefix}")
             break
         out.append(r)

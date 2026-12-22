@@ -15,7 +15,7 @@ TOOLS = [
     dict(name="og_read", description=(
         "Read a Markdown/.og document through ObjectGraph. Auto-chooses whole file, selected nodes "
         "(+ prerequisites + pinned warnings) or passages from the question; falls back to the whole file when "
-        "selection risks accuracy. Use instead of Read for docs > ~1,200 tokens when you need specific facts. "
+        "selection risks accuracy. Use instead of Read for docs > ~2,000 tokens when you need specific facts. "
         "complexity: lookup (one fact) | task (doing a job from the doc) | deep (need it all)."),
         inputSchema=dict(type="object", required=["path"], properties=dict(
             path=S, query=S, complexity=dict(type="string", enum=["lookup", "task", "deep"]),
@@ -34,7 +34,7 @@ TOOLS = [
 
 TOOLS += [
     dict(name="og_kb", description=("Shared knowledge ledger for parallel agents. action=find (query) before researching; "
-         "action=claim (topic) to take a research topic; action=add (topic, fact, evidence path:line) after verifying a fact. "
+         "action=claim (topic, agent = your name, required) to take a research topic; action=add (topic, fact, evidence = absolute path:line) after verifying a fact. "
          "Facts whose evidence file changed are marked STALE."),
          inputSchema=dict(type="object", required=["action"], properties=dict(
              action=dict(type="string", enum=["find", "add", "claim"]), query=S, topic=S, fact=S, evidence=S, agent=S))),

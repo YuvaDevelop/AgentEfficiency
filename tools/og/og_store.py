@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import sqlite3
 import time
 from collections import Counter
@@ -21,6 +22,8 @@ MIRROR = OG_HOME / "og"
 DOC_EXT = {".md", ".mdx", ".markdown", ".txt", ".og"}
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", "venv", "dist", "build", "og-cache"}
 SESSION_TTL_S = 12 * 3600
+CACHE_VERSION = 2                # raise when parsing or the token estimate changes: cached documents are rebuilt on use
+REREAD_WINDOW_S = 15 * 60        # a full Read this soon after a hook block means the block saved nothing
 
 _SCHEMA = """
 create table if not exists files(path text primary key, size int, mtime real, sha text, og text,
@@ -47,6 +50,11 @@ class Store:
         self.db = sqlite3.connect(str(db), timeout=30)
         self.db.execute("pragma journal_mode=wal")
         self.db.executescript(_SCHEMA)
+        if self.db.execute("pragma user_version").fetchone()[0] < CACHE_VERSION:
+            with self.db:                                  # derived data only; kb, claims and events stay
+                self.db.execute("delete from files")
+                self.db.execute("delete from nodes")
+                self.db.execute(f"pragma user_version={CACHE_VERSION}")
         self._docs: dict[str, tuple[str, Doc]] = {}
 
     # ------------------------------------------------------------------ documents
@@ -200,21 +208,44 @@ class Store:
 
     def gain(self) -> dict:
         rows = self.db.execute("select op, mode, count(*), sum(tokens), sum(file_tokens) from events group by op, mode").fetchall()
-        return {f"{op}:{mode}": dict(calls=c, delivered=t or 0, full=f or 0,
-                                     saved_pct=round(100 * (1 - (t or 0) / f), 1) if f else 0) for op, mode, c, t, f in rows}
+        out = {f"{op}:{mode}": dict(calls=c, delivered=t or 0, full=f or 0,
+                                    saved_pct=round(100 * (1 - (t or 0) / f), 1) if f else 0)
+               for op, mode, c, t, f in rows if not op.startswith("hook-")}
+        return {**out, "read-hook": self._hook_gain()}
+
+    def _hook_gain(self) -> dict:
+        """A blocked Read saves tokens only if the file is not read in full right after. "at most": a paged Read
+        (offset/limit) after a block is not logged, so it cannot be subtracted here."""
+        blocks = self.db.execute("select ts, session, path, tokens, file_tokens from events where op='hook-deny'").fetchall()
+        reread = net = 0
+        for ts, session, path, index_tokens, full in blocks:
+            later = self.db.execute("select op, tokens from events where path=? and ts>=? and ts<? and (op!='hook-allow' or session=?)"
+                                    " and op!='hook-deny'", (path, ts, ts + REREAD_WINDOW_S, session)).fetchall()
+            again = any(op == "hook-allow" for op, _ in later)
+            reread += again
+            net += -index_tokens if again else full - index_tokens - sum(t for _, t in later)
+        return dict(blocked=len(blocks), read_in_full_anyway=reread, net_saved_at_most=net)
 
 
     # ------------------------------------------------------------------ shared knowledge ledger
     # Reusable facts shared by parallel agents. Not session state: no de-dup marks, no context assumptions.
+    @staticmethod
+    def _ev_path(evidence: str) -> str:
+        """'<path>', '<path>:12', '<path>:12-20' or '<path>#node' -> path (a Windows drive colon is kept)."""
+        return re.sub(r":\d+(-\d+)?$", "", evidence.split("#")[0])
+
     def _ev_sha(self, evidence: str) -> str:
-        path = evidence.split("#")[0].rsplit(":", 1)[0] if evidence else ""
-        if path and Path(path).exists():
+        path = self._ev_path(evidence)
+        if path and Path(path).is_file():
             return content_hash(Path(path).read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n"))
         return ""
 
     def kb_add(self, topic: str, fact: str, evidence: str = "", agent: str = "") -> int:
         if not fact.strip():
             raise ValueError("empty fact")
+        path = self._ev_path(evidence)
+        if path and Path(path).is_file():                  # absolute, so agents in other folders check the same file
+            evidence = norm(path) + evidence[len(path):]
         with self.db:
             cur = self.db.execute("insert into kb(topic, fact, evidence, ev_sha, agent, ts) values(?,?,?,?,?,?)",
                                   (topic, fact.strip(), evidence, self._ev_sha(evidence), agent, time.time()))
@@ -236,9 +267,8 @@ class Store:
     def kb_claim(self, topic: str, agent: str, ttl_s: int = 900) -> tuple[bool, str]:
         """Claim a research topic so parallel agents do not repeat it. Returns (granted, holder)."""
         now = time.time()
-        with self.db:
-            row = self.db.execute("select agent, ts from claims where topic=?", (topic,)).fetchone()
-            if row and row[0] != agent and now - row[1] < ttl_s:
-                return False, row[0]
-            self.db.execute("insert or replace into claims values(?,?,?)", (topic, agent, now))
-        return True, agent
+        with self.db:                                      # one atomic statement: two agents cannot both win
+            self.db.execute("insert into claims values(?,?,?) on conflict(topic) do update set agent=excluded.agent, "
+                            "ts=excluded.ts where claims.agent=excluded.agent or claims.ts<=?", (topic, agent, now, now - ttl_s))
+            holder = self.db.execute("select agent from claims where topic=?", (topic,)).fetchone()[0]
+        return holder == agent, holder
